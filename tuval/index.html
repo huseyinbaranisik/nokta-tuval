@@ -10,33 +10,65 @@
       --golge: 0 4px 18px rgba(0,0,0,.08);
       font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--murekkep);
     }
-    html, body { margin: 0; background: var(--zemin); }
+    html, body { margin: 0; }
+    /* Not defteri gibi: açık gri noktalı zemin */
+    html {
+      background-color: var(--zemin);
+      background-image: radial-gradient(circle, #cfcfc8 1px, transparent 1.4px);
+      background-size: 22px 22px;
+    }
     body { overflow: auto; }
 
-    /* Araç çubuğu */
-    .arac {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100000;
-      display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center;
-      max-width: calc(100vw - 32px); padding: 6px; border-radius: 14px;
-      background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
-      border: 1px solid var(--cizgi); box-shadow: var(--golge);
+    /* Nokta: sağ üstte, basınca parça penceresini açar */
+    .nokta {
+      position: fixed; top: 22px; right: 22px; z-index: 100001;
+      width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%;
+      background: var(--murekkep); cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(17,17,17,.18); transition: transform .15s, box-shadow .15s;
     }
-    .arac button {
-      border: 0; background: transparent; padding: 7px 11px; border-radius: 9px;
-      font: inherit; color: inherit; cursor: pointer; white-space: nowrap;
+    .nokta:hover, .nokta[aria-expanded="true"] { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(17,17,17,.08); }
+    .nokta:focus-visible { outline: 2px solid #2457d6; outline-offset: 4px; }
+    .nokta.hata { background: #d33; }
+    .ipucu {
+      position: fixed; top: 21px; right: 52px; z-index: 100000;
+      color: var(--soluk); font-size: 13px; white-space: nowrap; pointer-events: none;
     }
-    .arac button:hover { background: rgba(0,0,0,.06); }
-    .durum { font-size: 12px; color: var(--soluk); padding: 0 8px 0 4px; min-width: 76px; text-align: right; }
+
+    /* Parça penceresi */
+    .pencere {
+      position: fixed; top: 52px; right: 16px; z-index: 100000; width: 252px; box-sizing: border-box;
+      padding: 12px; border-radius: 16px; background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+      border: 1px solid var(--cizgi); box-shadow: 0 12px 40px rgba(0,0,0,.14);
+      transform-origin: calc(100% - 15px) -10px; animation: ac .16s ease-out;
+    }
+    .pencere[hidden] { display: none; }
+    @keyframes ac { from { opacity: 0; transform: scale(.85); } }
+    .pencere h2 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+    .pencere p { margin: 0 0 10px; font-size: 12px; color: var(--soluk); }
+    .parcalar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .parca {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+      padding: 10px; border: 1px solid var(--cizgi); border-radius: 11px; background: #fff;
+      font: inherit; font-size: 13px; color: inherit; text-align: left;
+      cursor: grab; user-select: none; touch-action: none;
+    }
+    .parca:hover { border-color: rgba(0,0,0,.28); }
+    .parca i { font-style: normal; font-size: 18px; line-height: 1; }
+    .durum { margin-top: 10px; font-size: 11px; color: var(--soluk); min-height: 1em; }
+    .hayalet {
+      position: fixed; z-index: 100002; pointer-events: none; box-sizing: border-box;
+      border: 2px dashed rgba(17,17,17,.35); border-radius: 12px; background: rgba(255,255,255,.6);
+      display: flex; align-items: flex-start; padding: 6px 10px; font-size: 11px;
+      letter-spacing: .04em; text-transform: uppercase; color: var(--soluk);
+    }
 
     /* Tuval */
-    #tuval { position: relative; width: 4000px; height: 3000px; }
-    .nokta {
-      position: absolute; left: 2000px; top: 1500px; width: 8px; height: 8px;
-      margin: -4px 0 0 -4px; border-radius: 50%; background: var(--murekkep);
-    }
-    .ipucu {
-      position: absolute; left: 2000px; top: 1524px; transform: translateX(-50%);
-      color: var(--soluk); font-size: 13px; white-space: nowrap; pointer-events: none;
+    /* Not defteri gibi: açık gri noktalı zemin */
+    #tuval {
+      position: relative; width: 4000px; height: 3000px;
+      background-color: #fbfbf9;
+      background-image: radial-gradient(circle, #d3d3cc 1.2px, transparent 1.4px);
+      background-size: 22px 22px; background-position: 11px 11px;
     }
 
     /* Parçalar */
@@ -83,26 +115,32 @@
   </style>
 </head>
 <body>
-  <div class="arac" role="toolbar" aria-label="Parça ekle">
-    <button data-tip="pano">＋ Pano</button>
-    <button data-tip="metin">＋ Metin</button>
-    <button data-tip="not">＋ Not</button>
-    <button data-tip="liste">＋ Liste</button>
-    <button data-tip="baglanti">＋ Bağlantı</button>
-    <button data-tip="gorsel">＋ Görsel</button>
-    <span class="durum" aria-live="polite"></span>
+  <button class="nokta" aria-label="Parçalar" aria-expanded="false" aria-controls="pencere"></button>
+  <div class="ipucu">Noktaya bas →</div>
+
+  <div class="pencere" id="pencere" hidden>
+    <h2>Parçalar</h2>
+    <p>Sürükleyip tuvale bırak</p>
+    <div class="parcalar">
+      <button class="parca" data-tip="pano"><i>⬚</i>Pano</button>
+      <button class="parca" data-tip="metin"><i>T</i>Metin</button>
+      <button class="parca" data-tip="not"><i>◧</i>Not</button>
+      <button class="parca" data-tip="liste"><i>☑</i>Liste</button>
+      <button class="parca" data-tip="baglanti"><i>↗</i>Bağlantı</button>
+      <button class="parca" data-tip="gorsel"><i>▨</i>Görsel</button>
+    </div>
+    <div class="durum" aria-live="polite"></div>
   </div>
 
-  <div id="tuval">
-    <div class="nokta" aria-label="nokta"></div>
-    <div class="ipucu">Yukarıdan bir parça ekle</div>
-  </div>
+  <div id="tuval"></div>
 
   <script>
   (() => {
     const tuval = document.getElementById('tuval');
     const ipucu = document.querySelector('.ipucu');
     const durum = document.querySelector('.durum');
+    const nokta = document.querySelector('.nokta');
+    const pencere = document.getElementById('pencere');
     const RENKLER = { pano: ['#eef3ff', '#eefbf1', '#fff1ec', '#f4efff', '#f3f3f0'], not: ['#fff3b0', '#ffd9e0', '#d7f5dd', '#d9ecff', '#ffe3c2'] };
     const BOYUT = { pano: [520, 360], metin: [260, 80], not: [200, 180], liste: [240, 200], baglanti: [240, 64], gorsel: [300, 220] };
     const AD = { pano: 'Pano', metin: 'Metin', not: 'Not', liste: 'Liste', baglanti: 'Bağlantı', gorsel: 'Görsel' };
@@ -135,8 +173,10 @@
         }
         if (!res.ok) throw new Error();
         durum.textContent = 'Kaydedildi';
+        nokta.classList.remove('hata');
       } catch {
         durum.textContent = 'Kaydedilemedi';
+        nokta.classList.add('hata');
       }
     }
 
@@ -281,15 +321,63 @@
       });
     }
 
-    // ---------- Ekleme ----------
-    document.querySelector('.arac').addEventListener('click', (e) => {
-      const tip = e.target.closest('button')?.dataset.tip;
-      if (!tip) return;
+    // ---------- Nokta ve pencere ----------
+    const pencereAc = (ac) => {
+      pencere.hidden = !ac;
+      nokta.setAttribute('aria-expanded', String(ac));
+    };
+    nokta.addEventListener('click', () => pencereAc(pencere.hidden));
+    addEventListener('keydown', (e) => e.key === 'Escape' && pencereAc(false));
+    addEventListener('pointerdown', (e) => {
+      if (!pencere.hidden && !pencere.contains(e.target) && e.target !== nokta) pencereAc(false);
+    });
+
+    // ---------- Sürükle-bırak ile ekleme ----------
+    // Parçayı pencereden tuvale sürükle; sadece tıklarsan ekranın ortasına eklenir.
+    pencere.querySelectorAll('.parca').forEach((parca) => {
+      parca.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const tip = parca.dataset.tip;
+        const [w, h] = BOYUT[tip];
+        const sx = e.clientX, sy = e.clientY;
+        let hayalet = null;
+        parca.setPointerCapture(e.pointerId);
+
+        const hareket = (e) => {
+          if (!hayalet && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+          if (!hayalet) {
+            hayalet = el('div', { class: 'hayalet' }, AD[tip]);
+            hayalet.style.width = w + 'px'; hayalet.style.height = h + 'px';
+            document.body.append(hayalet);
+          }
+          hayalet.style.left = e.clientX - 20 + 'px';
+          hayalet.style.top = e.clientY - 13 + 'px';
+          hayalet.style.opacity = pencere.contains(document.elementFromPoint(e.clientX, e.clientY)) ? '.35' : '1';
+        };
+        const birak = (e) => {
+          parca.removeEventListener('pointermove', hareket);
+          parca.removeEventListener('pointerup', birak);
+          parca.removeEventListener('pointercancel', birak);
+          if (!hayalet) {
+            if (e.type === 'pointerup') ekle(tip, scrollX + innerWidth / 2 - w / 2, scrollY + innerHeight / 2 - h / 2);
+            return;
+          }
+          hayalet.remove();
+          const ustunde = document.elementFromPoint(e.clientX, e.clientY);
+          if (e.type === 'pointerup' && !pencere.contains(ustunde)) ekle(tip, scrollX + e.clientX - 20, scrollY + e.clientY - 13);
+        };
+        parca.addEventListener('pointermove', hareket);
+        parca.addEventListener('pointerup', birak);
+        parca.addEventListener('pointercancel', birak);
+      });
+    });
+
+    function ekle(tip, x, y) {
       const [w, h] = BOYUT[tip];
       const o = {
         id: crypto.randomUUID(), tip, w, h,
-        x: Math.round(scrollX + innerWidth / 2 - w / 2 + (Math.random() - .5) * 60),
-        y: Math.round(scrollY + innerHeight / 2 - h / 2 + (Math.random() - .5) * 60),
+        x: Math.round(Math.max(0, Math.min(4000 - w, x))),
+        y: Math.round(Math.max(0, Math.min(3000 - h, y))),
         z: ++enUst,
       };
       if (tip === 'pano') o.renk = RENKLER.pano[ogeler.filter((x) => x.tip === 'pano').length % RENKLER.pano.length];
@@ -304,10 +392,9 @@
       ciz(o);
       o.kutu.querySelector('[contenteditable]')?.focus();
       kaydet();
-    });
+    }
 
     // ---------- Açılış ----------
-    scrollTo(2000 - innerWidth / 2, 1500 - innerHeight / 2);
     fetch('/api/tuval', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((veri) => {
