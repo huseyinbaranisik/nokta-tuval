@@ -1,9 +1,9 @@
 import { generateText } from 'ai';
+import { guncelSayfa, sayfayiKaydet, bugunkuBuyumeSayisi } from './_sayfa.js';
 
-const REPO = 'huseyinbaranisik/nokta-tuval';
-const PATH = 'tuval/index.html';
 const PANEL = '<script src="/nokta-panel.js" defer></script>';
 const MODEL = 'anthropic/claude-sonnet-5.5';
+const GUNLUK_SINIR = 40; // yabancılar ücretsiz krediyi bitirmesin
 
 const INSTRUCTIONS = `Sen "Nokta" tuvalinin büyütücüsüsün. Tuval tek dosyalık bir web sayfası (index.html).
 Sahibi sayfaya Türkçe bir istek yazar; sen sayfayı o isteğe göre değiştirip TAMAMINI geri verirsin.
@@ -20,21 +20,6 @@ Kurallar:
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-async function gh(path, init = {}) {
-  const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
-    ...init,
-    headers: {
-      authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-      accept: 'application/vnd.github+json',
-      'x-github-api-version': '2022-11-28',
-      ...init.headers,
-    },
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.message || `GitHub ${res.status}`), { status: res.status });
-  return data;
-}
-
 function clean(text) {
   let html = text.trim().replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/, '').trim();
   const start = html.search(/<!DOCTYPE html>|<html[\s>]/i);
@@ -47,20 +32,22 @@ function clean(text) {
 }
 
 export async function POST(request) {
-  if (!process.env.TUVAL_SIFRE || !process.env.GITHUB_TOKEN) {
-    return json({ hata: 'Sunucu ayarları eksik (TUVAL_SIFRE / GITHUB_TOKEN).' }, 500);
-  }
-
   const { istek, sifre } = await request.json().catch(() => ({}));
-  if (sifre !== process.env.TUVAL_SIFRE) return json({ hata: 'Şifre yanlış.' }, 401);
+
+  // TUVAL_SIFRE ayarlanırsa şifre istenir; ayarlı değilse herkes büyütebilir.
+  if (process.env.TUVAL_SIFRE && sifre !== process.env.TUVAL_SIFRE) {
+    return json({ hata: 'Şifre gerekli.', sifreGerekli: true }, 401);
+  }
   if (typeof istek !== 'string' || !istek.trim() || istek.length > 2000) {
     return json({ hata: 'İstek boş ya da çok uzun.' }, 400);
   }
 
   try {
-    const file = await gh(`contents/${PATH}?ref=main`);
-    const current = Buffer.from(file.content, 'base64').toString('utf8');
+    if ((await bugunkuBuyumeSayisi()) >= GUNLUK_SINIR) {
+      return json({ hata: `Bugünlük büyüme sınırı (${GUNLUK_SINIR}) doldu, yarın devam.` }, 429);
+    }
 
+    const current = await guncelSayfa(request);
     const { text } = await generateText({
       model: MODEL,
       instructions: INSTRUCTIONS,
@@ -71,19 +58,9 @@ export async function POST(request) {
     const html = clean(text);
     if (!html) return json({ hata: 'Model geçerli bir sayfa üretemedi, tekrar dene.' }, 502);
 
-    const put = await gh(`contents/${PATH}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        message: `tuval: ${istek.trim().slice(0, 72)}`,
-        content: Buffer.from(html, 'utf8').toString('base64'),
-        sha: file.sha,
-        branch: 'main',
-      }),
-    });
-
-    return json({ html, commitUrl: put.commit.html_url });
+    await sayfayiKaydet(html);
+    return json({ html });
   } catch (err) {
-    if (err.status === 409) return json({ hata: 'Sayfa bu arada değişti, tekrar dene.' }, 409);
     console.error(err);
     return json({ hata: 'Büyütme başarısız: ' + (err.message || 'bilinmeyen hata') }, 500);
   }

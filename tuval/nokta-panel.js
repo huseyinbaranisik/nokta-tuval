@@ -66,29 +66,30 @@
     const istek = input.value.trim();
     if (!istek) return;
 
-    let sifre = localStorage.getItem('nokta-sifre');
-    if (!sifre) {
-      sifre = prompt('Tuval şifresi:');
-      if (!sifre) return;
-    }
+    let sifre = localStorage.getItem('nokta-sifre') || '';
 
     button.disabled = input.disabled = true;
     show('Büyüyor… (biraz sürebilir)');
     try {
-      const res = await fetch('/api/grow', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ istek, sifre }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 401) localStorage.removeItem('nokta-sifre');
+      const gonder = () =>
+        fetch('/api/grow', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ istek, sifre }),
+        });
+      let res = await gonder();
+      let data = await res.json().catch(() => ({}));
+      if (res.status === 401 && data.sifreGerekli) {
+        localStorage.removeItem('nokta-sifre');
+        sifre = prompt('Tuval şifresi:') || '';
+        if (!sifre) throw new Error('Şifre girilmedi.');
+        res = await gonder();
+        data = await res.json().catch(() => ({}));
+      }
       if (!res.ok) throw new Error(data.hata || `Hata ${res.status}`);
 
-      localStorage.setItem('nokta-sifre', sifre);
-      sessionStorage.setItem(
-        'nokta-son',
-        `Büyüdü ✓ <a href="${data.commitUrl}" target="_blank" rel="noopener">commit</a>`
-      );
+      if (sifre) localStorage.setItem('nokta-sifre', sifre);
+      sessionStorage.setItem('nokta-son', 'Büyüdü ✓');
       document.open();
       document.write(data.html);
       document.close();
