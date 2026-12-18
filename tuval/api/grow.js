@@ -1,8 +1,10 @@
 import { generateText } from 'ai';
+import { groq } from '@ai-sdk/groq';
 import { guncelSayfa, sayfayiKaydet, bugunkuBuyumeSayisi } from './_sayfa.js';
 
 const PANEL = '<script src="/nokta-panel.js" defer></script>';
-const MODEL = 'anthropic/claude-sonnet-5.5';
+// GROQ_API_KEY varsa Groq'un ücretsiz katmanı (kart istemez); yoksa Vercel AI Gateway.
+const MODEL = process.env.GROQ_API_KEY ? groq('openai/gpt-oss-120b') : 'anthropic/claude-sonnet-5.5';
 const GUNLUK_SINIR = 40; // yabancılar ücretsiz krediyi bitirmesin
 
 const INSTRUCTIONS = `Sen "Nokta" tuvalinin büyütücüsüsün. Tuval tek dosyalık bir web sayfası (index.html).
@@ -52,7 +54,7 @@ export async function POST(request) {
       model: MODEL,
       instructions: INSTRUCTIONS,
       prompt: `Şu anki index.html:\n\n${current}\n\nİstek: ${istek.trim()}`,
-      maxOutputTokens: 32000,
+      maxOutputTokens: 16000,
     });
 
     const html = clean(text);
