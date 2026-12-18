@@ -1,12 +1,12 @@
 import { get, put, list } from '@vercel/blob';
 
-// Tuvalin güncel hali Blob'da durur; hiç büyümediyse repodaki index.html başlangıçtır.
+// Tuvalin güncel hali Blob'da durur; hiç büyümediyse repodaki baslangic.html başlangıçtır.
 export const GUNCEL = 'sayfa/index.html';
 
 export async function guncelSayfa(request) {
   const blob = await get(GUNCEL, { access: 'private', useCache: false });
   if (blob?.statusCode === 200) return new Response(blob.stream).text();
-  const res = await fetch(new URL('/index.html', request.url));
+  const res = await fetch(new URL('/baslangic.html', request.url));
   return res.text();
 }
 

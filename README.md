@@ -11,7 +11,7 @@ Bir noktadan başlayan fikirler. Nokta dersinden çıkıp bağımsız devam eden
 
 Canlı: **https://nokta-tuval.vercel.app**
 
-Yerelde `tuval/index.html` dosyasını tarayıcıda açman yeterli.
+Sayfanın altındaki kutuya isteğini yaz, **Büyüt**'e bas: yapay zeka sayfayı isteğine göre yeniden yazar. Başlangıç hali `tuval/baslangic.html`; güncel hali ve her adımın geçmişi Vercel Blob'da durur.
 
 ## Slop Dedektörü'nü çalıştır
 
