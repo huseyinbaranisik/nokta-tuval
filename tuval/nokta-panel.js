@@ -6,7 +6,8 @@
 
   const host = document.createElement('div');
   host.id = 'nokta-panel';
-  document.body.appendChild(host);
+  // body'nin dışına: sayfanın düzenine (grid, flex) karışmasın
+  document.documentElement.appendChild(host);
   const root = host.attachShadow({ mode: 'open' });
 
   root.innerHTML = `
