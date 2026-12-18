@@ -1,8 +1,8 @@
 // Tuvalin istek kutusu. Sayfa ne olursa olsun bu kutu altta durur.
 // Shadow DOM içinde: sayfanın kendi stilleri bozamaz.
 (() => {
-  if (window.__noktaPanel) return;
-  window.__noktaPanel = true;
+  // document.write sonrası window aynı kalır, o yüzden bayrak değil DOM'a bak
+  if (document.getElementById('nokta-panel')) return;
 
   const host = document.createElement('div');
   host.id = 'nokta-panel';
