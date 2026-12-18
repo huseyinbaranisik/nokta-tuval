@@ -6,8 +6,6 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@ai-sdk/groq": "^4.0.99",
-    "@vercel/blob": "^3.0.0",
-    "ai": "^7.1.14"
+    "@vercel/blob": "^3.0.0"
   }
 }

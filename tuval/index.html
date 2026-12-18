@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokta</title>
+  <style>
+    :root {
+      --zemin: #fafaf7; --murekkep: #111; --soluk: #8a8a85; --cizgi: rgba(0,0,0,.12);
+      --golge: 0 4px 18px rgba(0,0,0,.08);
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--murekkep);
+    }
+    html, body { margin: 0; background: var(--zemin); }
+    body { overflow: auto; }
+
+    /* Araç çubuğu */
+    .arac {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100000;
+      display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center;
+      max-width: calc(100vw - 32px); padding: 6px; border-radius: 14px;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+      border: 1px solid var(--cizgi); box-shadow: var(--golge);
+    }
+    .arac button {
+      border: 0; background: transparent; padding: 7px 11px; border-radius: 9px;
+      font: inherit; color: inherit; cursor: pointer; white-space: nowrap;
+    }
+    .arac button:hover { background: rgba(0,0,0,.06); }
+    .durum { font-size: 12px; color: var(--soluk); padding: 0 8px 0 4px; min-width: 76px; text-align: right; }
+
+    /* Tuval */
+    #tuval { position: relative; width: 4000px; height: 3000px; }
+    .nokta {
+      position: absolute; left: 2000px; top: 1500px; width: 8px; height: 8px;
+      margin: -4px 0 0 -4px; border-radius: 50%; background: var(--murekkep);
+    }
+    .ipucu {
+      position: absolute; left: 2000px; top: 1524px; transform: translateX(-50%);
+      color: var(--soluk); font-size: 13px; white-space: nowrap; pointer-events: none;
+    }
+
+    /* Parçalar */
+    .oge {
+      position: absolute; display: flex; flex-direction: column; box-sizing: border-box;
+      resize: both; overflow: hidden; min-width: 120px; min-height: 48px;
+      border-radius: 12px; background: #fff; border: 1px solid var(--cizgi); box-shadow: var(--golge);
+    }
+    .tutamak {
+      display: flex; align-items: center; gap: 2px; flex: none; height: 26px; padding: 0 4px 0 10px;
+      font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--soluk);
+      cursor: grab; user-select: none; touch-action: none;
+    }
+    .tutamak span { flex: 1; }
+    .tutamak button {
+      border: 0; background: transparent; color: var(--soluk); cursor: pointer;
+      width: 22px; height: 22px; border-radius: 6px; font-size: 14px; line-height: 1; padding: 0;
+      opacity: 0; transition: opacity .15s;
+    }
+    .oge:hover .tutamak button, .oge:focus-within .tutamak button { opacity: 1; }
+    .tutamak button:hover { background: rgba(0,0,0,.07); color: var(--murekkep); }
+    .surukleniyor { cursor: grabbing; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+    .icerik { flex: 1; overflow: auto; padding: 0 12px 10px; }
+    [contenteditable] { outline: none; white-space: pre-wrap; word-break: break-word; }
+    [contenteditable]:empty::before { content: attr(data-bos); color: var(--soluk); }
+
+    .oge-pano { background: var(--renk, #eef3ff); border-style: dashed; box-shadow: none; }
+    .oge-pano .baslik { font-size: 18px; font-weight: 600; }
+    .oge-metin { background: transparent; border-color: transparent; box-shadow: none; }
+    .oge-metin:hover, .oge-metin:focus-within { border-color: var(--cizgi); }
+    .oge-metin .icerik > div { min-height: 100%; font-size: 17px; }
+    .oge-not { background: var(--renk, #fff3b0); border-color: rgba(0,0,0,.06); }
+    .oge-not .icerik > div { min-height: 100%; }
+    .oge-liste .baslik { font-weight: 600; margin-bottom: 6px; }
+    .madde { display: flex; gap: 8px; align-items: flex-start; padding: 2px 0; }
+    .madde input { margin-top: 4px; }
+    .madde [contenteditable] { flex: 1; }
+    .madde.bitti [contenteditable] { text-decoration: line-through; color: var(--soluk); }
+    .oge-baglanti .icerik { display: flex; align-items: center; }
+    .oge-baglanti a { color: #2457d6; text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+    .oge-baglanti a:hover { text-decoration: underline; }
+    .oge-gorsel .icerik { padding: 0; }
+    .oge-gorsel img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="arac" role="toolbar" aria-label="Parça ekle">
+    <button data-tip="pano">＋ Pano</button>
+    <button data-tip="metin">＋ Metin</button>
+    <button data-tip="not">＋ Not</button>
+    <button data-tip="liste">＋ Liste</button>
+    <button data-tip="baglanti">＋ Bağlantı</button>
+    <button data-tip="gorsel">＋ Görsel</button>
+    <span class="durum" aria-live="polite"></span>
+  </div>
+
+  <div id="tuval">
+    <div class="nokta" aria-label="nokta"></div>
+    <div class="ipucu">Yukarıdan bir parça ekle</div>
+  </div>
+
+  <script>
+  (() => {
+    const tuval = document.getElementById('tuval');
+    const ipucu = document.querySelector('.ipucu');
+    const durum = document.querySelector('.durum');
+    const RENKLER = { pano: ['#eef3ff', '#eefbf1', '#fff1ec', '#f4efff', '#f3f3f0'], not: ['#fff3b0', '#ffd9e0', '#d7f5dd', '#d9ecff', '#ffe3c2'] };
+    const BOYUT = { pano: [520, 360], metin: [260, 80], not: [200, 180], liste: [240, 200], baglanti: [240, 64], gorsel: [300, 220] };
+    const AD = { pano: 'Pano', metin: 'Metin', not: 'Not', liste: 'Liste', baglanti: 'Bağlantı', gorsel: 'Görsel' };
+
+    let ogeler = [];
+    let enUst = 10;
+    let yerel = false;
+
+    // ---------- Kayıt ----------
+    let zamanlayici;
+    const kaydet = () => {
+      ipucu.hidden = ogeler.length > 0;
+      if (yerel) return;
+      durum.textContent = 'Kaydediliyor…';
+      clearTimeout(zamanlayici);
+      zamanlayici = setTimeout(gonder, 700);
+    };
+    async function gonder() {
+      const sifre = localStorage.getItem('tuval-sifre') || '';
+      try {
+        const res = await fetch('/api/tuval', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json', 'x-tuval-sifre': sifre },
+          body: JSON.stringify({ ogeler }, (k, v) => (k === 'kutu' ? undefined : v)),
+        });
+        if (res.status === 401) {
+          const yeni = prompt('Tuval şifresi:');
+          if (yeni) { localStorage.setItem('tuval-sifre', yeni); return gonder(); }
+          throw new Error();
+        }
+        if (!res.ok) throw new Error();
+        durum.textContent = 'Kaydedildi';
+      } catch {
+        durum.textContent = 'Kaydedilemedi';
+      }
+    }
+
+    // ---------- Yardımcılar ----------
+    const el = (etiket, ozellik = {}, ...cocuklar) => {
+      const e = document.createElement(etiket);
+      for (const [k, v] of Object.entries(ozellik)) {
+        if (k === 'class') e.className = v;
+        else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+        else if (k in e && typeof v !== 'string') e[k] = v;
+        else e.setAttribute(k, v);
+      }
+      e.append(...cocuklar);
+      return e;
+    };
+    const duzenlenebilir = (deger, bos, degisince) =>
+      el('div', { contenteditable: 'plaintext-only', 'data-bos': bos, oninput: (e) => { degisince(e.target.innerText); kaydet(); } }, deger || '');
+    const guvenliUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
+    const urlSor = (mesaj, varsayilan = 'https://') => {
+      const girilen = prompt(mesaj, varsayilan);
+      if (girilen === null) return undefined;
+      const url = guvenliUrl(girilen.trim());
+      if (!url) alert('Geçerli bir http(s) adresi gir.');
+      return url || undefined;
+    };
+
+    // ---------- Parçaları çiz ----------
+    function ciz(o) {
+      const kutu = el('div', { class: `oge oge-${o.tip}` });
+      kutu.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px;z-index:${o.tip === 'pano' ? 1 : o.z || 10}`;
+      if (o.renk) kutu.style.setProperty('--renk', o.renk);
+
+      const tutamak = el('div', { class: 'tutamak' }, el('span', {}, AD[o.tip]));
+      if (RENKLER[o.tip]) tutamak.append(el('button', { title: 'Renk', 'aria-label': 'Renk değiştir', onclick: () => {
+        const liste = RENKLER[o.tip];
+        o.renk = liste[(liste.indexOf(o.renk) + 1) % liste.length];
+        kutu.style.setProperty('--renk', o.renk); kaydet();
+      } }, '◐'));
+      if (o.tip === 'baglanti' || o.tip === 'gorsel') tutamak.append(el('button', { title: 'Adresi değiştir', 'aria-label': 'Adresi değiştir', onclick: () => {
+        const url = urlSor('Yeni adres:', o.url);
+        if (url) { o.url = url; yenidenCiz(o); kaydet(); }
+      } }, '✎'));
+      tutamak.append(el('button', { title: 'Sil', 'aria-label': 'Sil', onclick: () => {
+        ogeler = ogeler.filter((x) => x !== o); kutu.remove(); kaydet();
+      } }, '×'));
+
+      const icerik = el('div', { class: 'icerik' });
+      icerikDoldur(o, icerik);
+      kutu.append(tutamak, icerik);
+      surukle(o, kutu, tutamak);
+
+      kutu.addEventListener('pointerdown', () => {
+        if (o.tip === 'pano') return;
+        o.z = ++enUst; kutu.style.zIndex = o.z;
+      });
+      new ResizeObserver(() => {
+        const w = Math.round(kutu.offsetWidth), h = Math.round(kutu.offsetHeight);
+        if (w && h && (w !== o.w || h !== o.h)) { o.w = w; o.h = h; kaydet(); }
+      }).observe(kutu);
+
+      o.kutu = kutu;
+      tuval.append(kutu);
+    }
+
+    function yenidenCiz(o) { o.kutu.remove(); ciz(o); }
+
+    function icerikDoldur(o, icerik) {
+      switch (o.tip) {
+        case 'pano':
+          icerik.append(duzenlenebilir(o.baslik, 'Pano başlığı', (v) => (o.baslik = v)));
+          icerik.firstChild.classList.add('baslik');
+          break;
+        case 'metin':
+          icerik.append(duzenlenebilir(o.metin, 'Bir şeyler yaz…', (v) => (o.metin = v)));
+          break;
+        case 'not':
+          icerik.append(duzenlenebilir(o.metin, 'Not…', (v) => (o.metin = v)));
+          break;
+        case 'liste': {
+          const baslik = duzenlenebilir(o.baslik, 'Liste', (v) => (o.baslik = v));
+          baslik.classList.add('baslik');
+          const maddeler = el('div');
+          const maddeleriCiz = (odak) => {
+            maddeler.replaceChildren(...o.maddeler.map((m, i) => {
+              const yazi = duzenlenebilir(m.m, 'Madde', (v) => (m.m = v));
+              yazi.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  o.maddeler.splice(i + 1, 0, { m: '', ok: false });
+                  maddeleriCiz(i + 1); kaydet();
+                } else if (e.key === 'Backspace' && !yazi.innerText.trim() && o.maddeler.length > 1) {
+                  e.preventDefault();
+                  o.maddeler.splice(i, 1);
+                  maddeleriCiz(Math.max(0, i - 1)); kaydet();
+                }
+              });
+              return el('div', { class: 'madde' + (m.ok ? ' bitti' : '') },
+                el('input', { type: 'checkbox', checked: m.ok, onchange: (e) => {
+                  m.ok = e.target.checked; e.target.parentElement.classList.toggle('bitti', m.ok); kaydet();
+                } }),
+                yazi);
+            }));
+            if (odak != null) {
+              const hedef = maddeler.children[odak]?.querySelector('[contenteditable]');
+              if (hedef) { hedef.focus(); getSelection().selectAllChildren(hedef); getSelection().collapseToEnd(); }
+            }
+          };
+          maddeleriCiz();
+          icerik.append(baslik, maddeler);
+          break;
+        }
+        case 'baglanti':
+          icerik.append(el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer' }, o.etiket || new URL(o.url).hostname));
+          break;
+        case 'gorsel':
+          icerik.append(el('img', { src: o.url, alt: '' }));
+          break;
+      }
+    }
+
+    // ---------- Sürükleme ----------
+    function surukle(o, kutu, tutamak) {
+      tutamak.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        tutamak.setPointerCapture(e.pointerId);
+        const bx = e.clientX - o.x, by = e.clientY - o.y;
+        kutu.classList.add('surukleniyor');
+        const hareket = (e) => {
+          o.x = Math.max(0, Math.min(4000 - 60, Math.round(e.clientX - bx)));
+          o.y = Math.max(0, Math.min(3000 - 30, Math.round(e.clientY - by)));
+          kutu.style.left = o.x + 'px'; kutu.style.top = o.y + 'px';
+        };
+        const birak = () => {
+          kutu.classList.remove('surukleniyor');
+          tutamak.removeEventListener('pointermove', hareket);
+          tutamak.removeEventListener('pointerup', birak);
+          kaydet();
+        };
+        tutamak.addEventListener('pointermove', hareket);
+        tutamak.addEventListener('pointerup', birak);
+      });
+    }
+
+    // ---------- Ekleme ----------
+    document.querySelector('.arac').addEventListener('click', (e) => {
+      const tip = e.target.closest('button')?.dataset.tip;
+      if (!tip) return;
+      const [w, h] = BOYUT[tip];
+      const o = {
+        id: crypto.randomUUID(), tip, w, h,
+        x: Math.round(scrollX + innerWidth / 2 - w / 2 + (Math.random() - .5) * 60),
+        y: Math.round(scrollY + innerHeight / 2 - h / 2 + (Math.random() - .5) * 60),
+        z: ++enUst,
+      };
+      if (tip === 'pano') o.renk = RENKLER.pano[ogeler.filter((x) => x.tip === 'pano').length % RENKLER.pano.length];
+      if (tip === 'not') o.renk = RENKLER.not[0];
+      if (tip === 'liste') o.maddeler = [{ m: '', ok: false }];
+      if (tip === 'baglanti' || tip === 'gorsel') {
+        o.url = urlSor(tip === 'gorsel' ? 'Görselin adresi (https://...):' : 'Bağlantı adresi:');
+        if (!o.url) return;
+        if (tip === 'baglanti') o.etiket = prompt('Görünecek yazı:', new URL(o.url).hostname) || '';
+      }
+      ogeler.push(o);
+      ciz(o);
+      o.kutu.querySelector('[contenteditable]')?.focus();
+      kaydet();
+    });
+
+    // ---------- Açılış ----------
+    scrollTo(2000 - innerWidth / 2, 1500 - innerHeight / 2);
+    fetch('/api/tuval', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((veri) => {
+        ogeler = (veri.ogeler || []).filter((o) => BOYUT[o.tip] && (!['baglanti', 'gorsel'].includes(o.tip) || guvenliUrl(o.url)));
+        enUst = Math.max(10, ...ogeler.map((o) => o.z || 0));
+        ogeler.forEach(ciz);
+        ipucu.hidden = ogeler.length > 0;
+        durum.textContent = veri.kaydedildi ? 'Kaydedildi' : '';
+      })
+      .catch(() => { yerel = true; durum.textContent = 'Önizleme: kaydedilmez'; });
+  })();
+  </script>
+</body>
+</html>
