@@ -1,4 +1,4 @@
-import { get, put, list } from '@vercel/blob';
+import { get, put, list, del } from '@vercel/blob';
 
 // Tuvalin güncel hali Blob'da durur; hiç büyümediyse repodaki baslangic.html başlangıçtır.
 export const GUNCEL = 'sayfa/index.html';
@@ -14,6 +14,12 @@ export async function sayfayiKaydet(html) {
   const opts = { access: 'private', contentType: 'text/html; charset=utf-8', addRandomSuffix: false };
   await put(GUNCEL, html, { ...opts, allowOverwrite: true });
   await put(`gecmis/${new Date().toISOString()}.html`, html, opts);
+}
+
+// Tuvali başlangıca döndürür; geçmiş (gecmis/) silinmez.
+export async function sifirla(request) {
+  await del(GUNCEL);
+  return (await fetch(new URL('/baslangic.html', request.url))).text();
 }
 
 export async function bugunkuBuyumeSayisi() {

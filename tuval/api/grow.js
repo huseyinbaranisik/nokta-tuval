@@ -1,6 +1,6 @@
 import { generateText } from 'ai';
 import { groq } from '@ai-sdk/groq';
-import { guncelSayfa, sayfayiKaydet, bugunkuBuyumeSayisi } from './_sayfa.js';
+import { guncelSayfa, sayfayiKaydet, bugunkuBuyumeSayisi, sifirla } from './_sayfa.js';
 
 const PANEL = '<script src="/nokta-panel.js" defer></script>';
 // GROQ_API_KEY varsa Groq'un ücretsiz katmanı (kart istemez); yoksa Vercel AI Gateway.
@@ -45,6 +45,9 @@ export async function POST(request) {
   }
 
   try {
+    if (/^\/s[ıi]f[ıi]rla$/i.test(istek.trim())) {
+      return json({ html: await sifirla(request) });
+    }
     if ((await bugunkuBuyumeSayisi()) >= GUNLUK_SINIR) {
       return json({ hata: `Bugünlük büyüme sınırı (${GUNLUK_SINIR}) doldu, yarın devam.` }, 429);
     }
