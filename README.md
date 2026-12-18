@@ -9,7 +9,9 @@ Bir noktadan başlayan fikirler. Nokta dersinden çıkıp bağımsız devam eden
 
 ## Tuval'i aç
 
-`tuval/index.html` dosyasını tarayıcıda açman yeterli.
+Canlı: **https://nokta-tuval.vercel.app**
+
+Yerelde `tuval/index.html` dosyasını tarayıcıda açman yeterli.
 
 ## Slop Dedektörü'nü çalıştır
 
