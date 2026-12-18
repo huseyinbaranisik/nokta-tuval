@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- README figürleri. Çizim: proje kökünden  sh tools/figurler.sh hero:1800,900 ekranlar:1600,540 test:1600,560
+     Ham görüntüler docs/kaynak/ altında (gerçek ekran görüntüleri). -->
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --zemin: #fbfbf9;
+    --yazi: #1a1a1a;
+    --soluk: #6b6b66;
+    --vurgu: #2457d6;
+    --kart: #ffffff;
+    --koyu-zemin: #161616;
+    --govde-font: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    color: var(--yazi); font-family: var(--govde-font);
+    background-color: var(--zemin);
+    background-image: radial-gradient(circle, #d5d5cf 1.2px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+  .figur { display: none !important; position: relative; overflow: hidden; }
+  .figur.goster { display: block !important; }
+  .ikili.goster { display: flex !important; }
+
+  .pencere { background: var(--kart); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.16), 0 4px 12px rgba(0,0,0,.06); }
+  .pencere .cubuk { height: 40px; background: #1a1a1a; display: flex; align-items: center; gap: 8px; padding: 0 18px; }
+  .pencere .cubuk i { width: 12px; height: 12px; border-radius: 50%; background: #555; }
+  .pencere .cubuk i:first-child { background: var(--vurgu); }
+  .pencere .cubuk span { margin-left: 14px; color: #9a9a94; font-size: 15px; }
+  .kirp { overflow: hidden; }
+  .kirp img { display: block; object-fit: cover; object-position: top left; width: 100%; height: 100%; }
+
+  #hero { width: 1800px; height: 900px; }
+  #hero .sol { position: absolute; left: 96px; top: 120px; width: 660px; }
+  #hero .ust { color: var(--vurgu); font-weight: 700; letter-spacing: .14em; font-size: 22px; }
+  #hero h1 { font-size: 120px; line-height: 1; margin: 26px 0 26px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 26px; }
+  #hero h1 i { width: 62px; height: 62px; border-radius: 50%; background: var(--yazi); display: inline-block; }
+  #hero .alt { font-size: 34px; line-height: 1.3; font-weight: 600; }
+  #hero .aciklama { font-size: 23px; line-height: 1.55; color: var(--soluk); margin-top: 24px; }
+  #hero .hap { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
+  #hero .hap span { background: var(--kart); border: 2px solid var(--yazi); border-radius: 999px; padding: 10px 22px; font-size: 21px; font-weight: 600; }
+  #hero .pencere { position: absolute; left: 820px; top: 120px; width: 900px; }
+  #hero .pencere .kirp { height: 560px; }
+
+  .ikili { width: 1600px; height: 540px; gap: 28px; padding: 32px; }
+  .ikili .pencere { flex: 1; }
+  .ikili .kirp { height: 436px; }
+
+  #test { width: 1600px; height: 560px; padding: 32px; }
+  #test .pencere { background: var(--koyu-zemin); height: 100%; }
+  #test .cubuk { background: #0c0c0c; }
+  #test pre { margin: 0; padding: 22px 28px; color: #e8e8e3; font: 17px/1.55 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; }
+  #test pre b { color: #8fc46a; font-weight: 600; }
+  #test pre em { color: #e0b25a; font-style: normal; }
+</style>
+<script src="../docs/kaynak/test.js"></script>
+</head>
+<body>
+
+<section class="figur" id="hero">
+  <div class="sol">
+    <div class="ust">YZM301 · BONUS · AI-NATIVE TUVAL</div>
+    <h1><i></i>Nokta</h1>
+    <div class="alt">Boş bir tuval. İhtiyacın oldukça büyür.</div>
+    <div class="aciklama">Ne istediğini yaz: geri sayım, yapılacaklar, hava durumu. Kutu önizlemeyle gelir, “Saklayayım mı?” diye sorar. Her hesabın kendi tuvali var.</div>
+    <div class="hap"><span>9 parça</span><span>25 test</span><span>0 TL / istek</span></div>
+  </div>
+  <div class="pencere"><div class="cubuk"><i></i><i></i><i></i><span>nokta-tuval.vercel.app</span></div><div class="kirp"><img src="../docs/kaynak/onizleme.png" alt=""></div></div>
+</section>
+
+<section class="figur ikili" id="ekranlar">
+  <div class="pencere"><div class="cubuk"><i></i><i></i><i></i><span>İlk giriş: boş tuval</span></div><div class="kirp"><img src="../docs/kaynak/bos.png" alt=""></div></div>
+  <div class="pencere"><div class="cubuk"><i></i><i></i><i></i><span>Altı kutu sonra</span></div><div class="kirp"><img src="../docs/kaynak/dolu.png" alt=""></div></div>
+</section>
+
+<section class="figur" id="test">
+  <div class="pencere"><div class="cubuk"><i></i><i></i><i></i><span>npm test</span></div><pre id="cikti"></pre></div>
+</section>
+
+<script>
+  const GECTI = /^(✔)/;
+  const OZET = /^ℹ (tests|pass|fail)/;
+  if (window.TEST_CIKTISI) {
+    const satirlar = window.TEST_CIKTISI.trim().split(/\r?\n/).filter((s) => !/^ℹ (suites|cancelled|skipped|todo)/.test(s));
+    const toplam = satirlar.filter((s) => GECTI.test(s.trim())).length;
+    const son = satirlar.slice(-12);
+    const gizli = toplam - son.filter((s) => GECTI.test(s.trim())).length;
+    const goster = [satirlar[0], ''].concat(gizli > 0 ? ['   ... ' + gizli + ' test daha ...'] : [], son);
+    document.getElementById('cikti').innerHTML = goster.map((s) => {
+      let h = s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      if (GECTI.test(s.trim())) h = h.replace(GECTI, '<b>$1</b>');
+      else if (OZET.test(s)) h = '<em>' + h + '</em>';
+      return h;
+    }).join('\n');
+  }
+  const hedef = document.getElementById(location.hash.slice(1));
+  if (hedef) hedef.classList.add('goster');
+</script>
+</body>
+</html>

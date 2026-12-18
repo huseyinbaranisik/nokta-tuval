@@ -46,6 +46,23 @@
       }
     },
     {
+      "istek": "Bugünkü yapılacaklarım: proje sunumu, demo video",
+      "beklenen": {
+        "tip": "liste",
+        "baslik": "Bugünkü yapılacaklarım",
+        "maddeler": [
+          {
+            "m": "proje sunumu",
+            "ok": false
+          },
+          {
+            "m": "demo video",
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
       "istek": "İstanbul hava durumu",
       "beklenen": {
         "tip": "hava",
