@@ -1,28 +1,25 @@
-import { get, put } from '@vercel/blob';
+import { put } from '@vercel/blob';
+import { json, jsonOku, oturumKullanici } from './_ortak.js';
 
-// Tuvalin tamamı tek bir JSON: { ogeler: [...] }. Blob'da üstüne yazılır.
-const YOL = 'tuval.json';
-const SINIR = 500_000; // ~500 KB; görseller URL olarak tutulduğu için bol bol yeter
+// Her kullanıcının tuvali ayrı: tuvaller/<kullanici>.json = { ogeler: [...], zemin: {...} }
+const SINIR = 500_000;
+const TIPLER = new Set(['pano', 'metin', 'not', 'liste', 'baglanti', 'gorsel', 'geri_sayim', 'saat', 'hava']);
 
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-  });
-
-export async function GET() {
-  const blob = await get(YOL, { access: 'private', useCache: false });
-  if (blob?.statusCode !== 200) return json({ ogeler: [] });
-  return new Response(blob.stream, {
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-  });
+export async function GET(request) {
+  const kullanici = await oturumKullanici(request);
+  if (!kullanici) return json({ hata: 'Giriş yapılmamış.' }, 401);
+  try {
+    const veri = await jsonOku(`tuvaller/${kullanici}.json`, { taze: true });
+    return json(veri ?? { ogeler: [] });
+  } catch (err) {
+    console.error(err);
+    return json({ hata: 'Tuval okunamadı.' }, 500);
+  }
 }
 
 export async function PUT(request) {
-  // TUVAL_SIFRE ayarlıysa kaydetmek için şifre gerekir; ayarlı değilse herkes düzenleyebilir.
-  if (process.env.TUVAL_SIFRE && request.headers.get('x-tuval-sifre') !== process.env.TUVAL_SIFRE) {
-    return json({ hata: 'Şifre gerekli.', sifreGerekli: true }, 401);
-  }
+  const kullanici = await oturumKullanici(request);
+  if (!kullanici) return json({ hata: 'Giriş yapılmamış.' }, 401);
 
   const govde = await request.text();
   if (govde.length > SINIR) return json({ hata: 'Tuval çok büyüdü.' }, 413);
@@ -33,13 +30,21 @@ export async function PUT(request) {
   } catch {
     return json({ hata: 'Geçersiz veri.' }, 400);
   }
-  if (!Array.isArray(veri?.ogeler)) return json({ hata: 'Geçersiz veri.' }, 400);
+  const ogeler = Array.isArray(veri?.ogeler) ? veri.ogeler : null;
+  if (!ogeler || ogeler.length > 300 || !ogeler.every((o) => o && TIPLER.has(o.tip))) {
+    return json({ hata: 'Geçersiz veri.' }, 400);
+  }
+  const zemin = veri.zemin && typeof veri.zemin === 'object'
+    ? { desen: String(veri.zemin.desen || '').slice(0, 20), renk: String(veri.zemin.renk || '').slice(0, 20) }
+    : undefined;
 
-  await put(YOL, JSON.stringify({ ogeler: veri.ogeler, kaydedildi: new Date().toISOString() }), {
-    access: 'private',
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-  });
-  return json({ tamam: true });
+  try {
+    await put(`tuvaller/${kullanici}.json`, JSON.stringify({ ogeler, zemin, kaydedildi: new Date().toISOString() }), {
+      access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
+    });
+    return json({ tamam: true });
+  } catch (err) {
+    console.error(err);
+    return json({ hata: 'Kaydedilemedi.' }, 500);
+  }
 }

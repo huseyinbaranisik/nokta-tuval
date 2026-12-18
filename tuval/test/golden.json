@@ -1,0 +1,288 @@
+{
+  "simdi": "2026-12-18T18:00",
+  "olustur": [
+    {
+      "istek": "Final sınavıma 15 ocak saat 9 geri sayım",
+      "beklenen": {
+        "tip": "geri_sayim",
+        "baslik": "Final sınavıma",
+        "hedef": "2027-01-15T09:00",
+        "baslangic": "2026-12-18T18:00",
+        "cubuk": false
+      }
+    },
+    {
+      "istek": "Bugünkü yapılacaklarım",
+      "beklenen": {
+        "tip": "liste",
+        "baslik": "Bugün yapılacaklar",
+        "maddeler": [
+          {
+            "m": "",
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "istek": "Alışveriş listesi: süt, ekmek ve yumurta",
+      "beklenen": {
+        "tip": "liste",
+        "baslik": "Alışveriş listesi",
+        "maddeler": [
+          {
+            "m": "süt",
+            "ok": false
+          },
+          {
+            "m": "ekmek",
+            "ok": false
+          },
+          {
+            "m": "yumurta",
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "istek": "İstanbul hava durumu",
+      "beklenen": {
+        "tip": "hava",
+        "sehir": "İstanbul"
+      }
+    },
+    {
+      "istek": "Tokyo saati",
+      "beklenen": {
+        "tip": "saat",
+        "sehir": "Tokyo",
+        "tz": "Asia/Tokyo"
+      }
+    },
+    {
+      "istek": "Not: annemi ara",
+      "beklenen": {
+        "tip": "not",
+        "metin": "Annemi ara"
+      }
+    },
+    {
+      "istek": "Annemi aramayı unutma",
+      "beklenen": {
+        "tip": "not",
+        "metin": "Annemi aramayı unutma"
+      }
+    },
+    {
+      "istek": "Okul sitesi https://ktu.edu.tr",
+      "beklenen": {
+        "tip": "baglanti",
+        "url": "https://ktu.edu.tr",
+        "etiket": "Okul"
+      }
+    },
+    {
+      "istek": "Ders panosu",
+      "beklenen": {
+        "tip": "pano",
+        "baslik": "Ders"
+      }
+    },
+    {
+      "istek": "Başlık: Bonus ödev",
+      "beklenen": {
+        "tip": "metin",
+        "metin": "Bonus ödev"
+      }
+    },
+    {
+      "istek": "görsel https://picsum.photos/600",
+      "beklenen": {
+        "tip": "gorsel",
+        "url": "https://picsum.photos/600"
+      }
+    },
+    {
+      "istek": "Doğum günüme 3 gün sonra geri sayım",
+      "beklenen": {
+        "tip": "geri_sayim",
+        "baslik": "Doğum günüme",
+        "hedef": "2026-12-21T09:00",
+        "baslangic": "2026-12-18T18:00",
+        "cubuk": false
+      }
+    },
+    {
+      "istek": "merhaba nasılsın",
+      "beklenen": null
+    },
+    {
+      "istek": "bağlantı ekle",
+      "beklenen": {
+        "hata": "Bağlantı için bir adres yaz, örn. \"bağlantı https://github.com\""
+      }
+    }
+  ],
+  "duzenle": [
+    {
+      "kutu": {
+        "tip": "geri_sayim",
+        "baslik": "Doğum günüme",
+        "hedef": "2026-12-21T09:00",
+        "baslangic": "2026-12-18T18:00",
+        "cubuk": false
+      },
+      "istek": "ilerleme çubuğu ekle",
+      "beklenen": {
+        "degisiklik": {
+          "cubuk": true
+        }
+      }
+    },
+    {
+      "kutu": {
+        "tip": "geri_sayim",
+        "baslik": "Doğum günüme",
+        "hedef": "2026-12-21T09:00",
+        "baslangic": "2026-12-18T18:00",
+        "cubuk": false
+      },
+      "istek": "tarih 20 ocak saat 10",
+      "beklenen": {
+        "degisiklik": {
+          "hedef": "2027-01-20T10:00"
+        }
+      }
+    },
+    {
+      "kutu": {
+        "tip": "liste",
+        "baslik": "Alışveriş",
+        "maddeler": [
+          {
+            "m": "süt",
+            "ok": true
+          },
+          {
+            "m": "ekmek",
+            "ok": false
+          }
+        ],
+        "w": 240,
+        "h": 200
+      },
+      "istek": "yumurta, peynir ekle",
+      "beklenen": {
+        "degisiklik": {
+          "maddeler": [
+            {
+              "m": "süt",
+              "ok": true
+            },
+            {
+              "m": "ekmek",
+              "ok": false
+            },
+            {
+              "m": "yumurta",
+              "ok": false
+            },
+            {
+              "m": "peynir",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kutu": {
+        "tip": "liste",
+        "baslik": "Alışveriş",
+        "maddeler": [
+          {
+            "m": "süt",
+            "ok": true
+          },
+          {
+            "m": "ekmek",
+            "ok": false
+          }
+        ],
+        "w": 240,
+        "h": 200
+      },
+      "istek": "tamamlananları temizle",
+      "beklenen": {
+        "degisiklik": {
+          "maddeler": [
+            {
+              "m": "ekmek",
+              "ok": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kutu": {
+        "tip": "hava",
+        "sehir": "İstanbul",
+        "w": 240,
+        "h": 130
+      },
+      "istek": "Ankara yap",
+      "beklenen": {
+        "degisiklik": {
+          "sehir": "Ankara",
+          "lat": null,
+          "lon": null
+        }
+      }
+    },
+    {
+      "kutu": {
+        "tip": "not",
+        "metin": "x",
+        "renk": "#fff3b0",
+        "w": 200,
+        "h": 180
+      },
+      "istek": "pembe yap",
+      "beklenen": {
+        "degisiklik": {
+          "renk": "#ffd9e0"
+        }
+      }
+    },
+    {
+      "kutu": {
+        "tip": "not",
+        "metin": "x",
+        "w": 200,
+        "h": 180
+      },
+      "istek": "büyüt",
+      "beklenen": {
+        "degisiklik": {
+          "w": 250,
+          "h": 225
+        }
+      }
+    },
+    {
+      "kutu": {
+        "tip": "saat",
+        "sehir": "Tokyo",
+        "tz": "Asia/Tokyo",
+        "w": 220,
+        "h": 120
+      },
+      "istek": "sil",
+      "beklenen": {
+        "sil": true
+      }
+    }
+  ]
+}

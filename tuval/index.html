@@ -1,82 +1,156 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-desen="noktali">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nokta</title>
   <style>
     :root {
-      --zemin: #fafaf7; --murekkep: #111; --soluk: #8a8a85; --cizgi: rgba(0,0,0,.12);
-      --golge: 0 4px 18px rgba(0,0,0,.08);
+      --zemin: #fbfbf9; --murekkep: #111; --soluk: #85857f; --cizgi: rgba(0,0,0,.12);
+      --golge: 0 4px 18px rgba(0,0,0,.08); --vurgu: #2457d6;
       font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--murekkep);
     }
     html, body { margin: 0; }
-    /* Not defteri gibi: açık gri noktalı zemin */
-    html {
-      background-color: var(--zemin);
-      background-image: radial-gradient(circle, #cfcfc8 1px, transparent 1.4px);
-      background-size: 22px 22px;
+    /* Zemin: paneldeki "Zemin" bölümünden seçilir */
+    html { background-color: var(--zemin); background-size: 22px 22px; background-position: 11px 11px; }
+    html[data-desen="noktali"] { background-image: radial-gradient(circle, rgba(0,0,0,.17) 1.2px, transparent 1.4px); }
+    html[data-desen="kareli"] {
+      background-image: linear-gradient(rgba(0,0,0,.07) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px);
     }
-    body { overflow: auto; }
+    html[data-desen="cizgili"] { background-image: linear-gradient(rgba(0,0,0,.08) 1px, transparent 1px); }
+    [hidden] { display: none !important; }
+    button { font: inherit; color: inherit; }
 
-    /* Nokta: sağ üstte, basınca parça penceresini açar */
+    /* ---------- Giriş ---------- */
+    .giris { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+    .giris form {
+      width: min(340px, 100%); padding: 28px; border-radius: 18px; background: #fff;
+      border: 1px solid var(--cizgi); box-shadow: 0 12px 40px rgba(0,0,0,.08);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .giris h1 { margin: 0; font-size: 26px; display: flex; align-items: center; gap: 10px; }
+    .giris h1::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--murekkep); }
+    .giris p { margin: 0 0 8px; color: var(--soluk); font-size: 14px; }
+    .giris label { font-size: 13px; color: var(--soluk); display: flex; flex-direction: column; gap: 4px; }
+    .giris input {
+      font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--cizgi); background: #fff;
+    }
+    .giris input:focus { outline: 2px solid var(--vurgu); outline-offset: -1px; }
+    .birincil {
+      margin-top: 6px; padding: 11px; border: 0; border-radius: 10px; background: var(--murekkep); color: #fff;
+      cursor: pointer; font-weight: 600;
+    }
+    .birincil:disabled { opacity: .5; cursor: default; }
+    .baglantili { border: 0; background: none; color: var(--vurgu); cursor: pointer; padding: 4px; font-size: 14px; }
+    .giris .hata { color: #c22; font-size: 13px; min-height: 1em; margin: 0; }
+
+    /* ---------- Nokta ---------- */
     .nokta {
       position: fixed; top: 22px; right: 22px; z-index: 100001;
       width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%;
-      background: var(--murekkep); cursor: pointer;
-      box-shadow: 0 0 0 0 rgba(17,17,17,.18); transition: transform .15s, box-shadow .15s;
+      background: var(--murekkep); cursor: pointer; transition: transform .15s, box-shadow .15s;
     }
     .nokta:hover, .nokta[aria-expanded="true"] { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(17,17,17,.08); }
-    .nokta:focus-visible { outline: 2px solid #2457d6; outline-offset: 4px; }
+    .nokta:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 4px; }
     .nokta.hata { background: #d33; }
     .ipucu {
       position: fixed; top: 21px; right: 52px; z-index: 100000;
       color: var(--soluk); font-size: 13px; white-space: nowrap; pointer-events: none;
+      animation: nabiz 2s ease-in-out infinite;
     }
+    @keyframes nabiz { 50% { transform: translateX(-4px); } }
 
-    /* Parça penceresi */
+    /* ---------- Panel ---------- */
     .pencere {
-      position: fixed; top: 52px; right: 16px; z-index: 100000; width: 252px; box-sizing: border-box;
-      padding: 12px; border-radius: 16px; background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+      position: fixed; top: 52px; right: 16px; z-index: 100000; width: 300px; box-sizing: border-box;
+      max-height: calc(100vh - 68px); overflow: auto;
+      padding: 14px; border-radius: 16px; background: rgba(255,255,255,.97); backdrop-filter: blur(10px);
       border: 1px solid var(--cizgi); box-shadow: 0 12px 40px rgba(0,0,0,.14);
       transform-origin: calc(100% - 15px) -10px; animation: ac .16s ease-out;
     }
-    .pencere[hidden] { display: none; }
     @keyframes ac { from { opacity: 0; transform: scale(.85); } }
-    .pencere h2 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
-    .pencere p { margin: 0 0 10px; font-size: 12px; color: var(--soluk); }
-    .parcalar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pencere h3 { margin: 16px 0 6px; font-size: 12px; font-weight: 600; color: var(--soluk); }
+    .pencere h3:first-child { margin-top: 0; }
+    .pencere .aciklama { margin: -2px 0 8px; font-size: 12px; color: var(--soluk); }
+    .istek .satir { display: flex; gap: 6px; }
+    .istek input {
+      flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 9px 11px;
+      border-radius: 10px; border: 1px solid var(--cizgi); background: #fff;
+    }
+    .istek input:focus { outline: 2px solid var(--vurgu); outline-offset: -1px; }
+    .istek button[type="submit"] {
+      border: 0; border-radius: 10px; padding: 0 12px; background: var(--murekkep); color: #fff; cursor: pointer;
+    }
+    .secili {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 6px 8px; border-radius: 8px;
+      background: #eef3ff; font-size: 12px;
+    }
+    .secili b { flex: 1; }
+    .secili button { border: 0; background: none; cursor: pointer; color: var(--soluk); }
+    .ornekler { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .ornekler button {
+      border: 1px solid var(--cizgi); background: #fff; border-radius: 999px; padding: 3px 9px;
+      font-size: 12px; color: var(--soluk); cursor: pointer;
+    }
+    .ornekler button:hover { color: var(--murekkep); border-color: rgba(0,0,0,.3); }
+    .parcalar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .parca {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-      padding: 10px; border: 1px solid var(--cizgi); border-radius: 11px; background: #fff;
-      font: inherit; font-size: 13px; color: inherit; text-align: left;
-      cursor: grab; user-select: none; touch-action: none;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+      padding: 9px; border: 1px solid var(--cizgi); border-radius: 11px; background: #fff;
+      font-size: 12px; text-align: left; cursor: grab; user-select: none; touch-action: none;
     }
     .parca:hover { border-color: rgba(0,0,0,.28); }
-    .parca i { font-style: normal; font-size: 18px; line-height: 1; }
-    .durum { margin-top: 10px; font-size: 11px; color: var(--soluk); min-height: 1em; }
+    .parca i { font-style: normal; font-size: 17px; line-height: 1; }
+    .secenekler { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .desen, .zrenk { padding: 0; cursor: pointer; border: 1px solid var(--cizgi); background-color: #fff; }
+    .desen { width: 36px; height: 30px; border-radius: 8px; background-size: 8px 8px; }
+    .zrenk { width: 22px; height: 22px; border-radius: 50%; }
+    .desen[aria-pressed="true"], .zrenk[aria-pressed="true"] { outline: 2px solid var(--murekkep); outline-offset: 2px; }
+    .desen[data-desen="noktali"] { background-image: radial-gradient(circle, rgba(0,0,0,.4) 1px, transparent 1.3px); }
+    .desen[data-desen="kareli"] {
+      background-image: linear-gradient(rgba(0,0,0,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.2) 1px, transparent 1px);
+    }
+    .desen[data-desen="cizgili"] { background-image: linear-gradient(rgba(0,0,0,.22) 1px, transparent 1px); }
+    .hesap {
+      display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px;
+      border-top: 1px solid var(--cizgi); font-size: 12px; color: var(--soluk);
+    }
+    .hesap b { color: var(--murekkep); font-weight: 600; }
+    .hesap .durum { flex: 1; text-align: right; }
+    .hesap button { border: 1px solid var(--cizgi); background: #fff; border-radius: 8px; padding: 3px 8px; cursor: pointer; font-size: 12px; }
     .hayalet {
       position: fixed; z-index: 100002; pointer-events: none; box-sizing: border-box;
       border: 2px dashed rgba(17,17,17,.35); border-radius: 12px; background: rgba(255,255,255,.6);
-      display: flex; align-items: flex-start; padding: 6px 10px; font-size: 11px;
-      letter-spacing: .04em; text-transform: uppercase; color: var(--soluk);
+      padding: 6px 10px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--soluk);
     }
 
-    /* Tuval */
-    /* Not defteri gibi: açık gri noktalı zemin */
-    #tuval {
-      position: relative; width: 4000px; height: 3000px;
-      background-color: #fbfbf9;
-      background-image: radial-gradient(circle, #d3d3cc 1.2px, transparent 1.4px);
-      background-size: 22px 22px; background-position: 11px 11px;
+    /* ---------- Bildirim ---------- */
+    .bildirim {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 100003;
+      max-width: min(480px, calc(100vw - 32px)); padding: 10px 16px; border-radius: 12px;
+      background: var(--murekkep); color: #fff; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.2);
     }
+    .bildirim.hata { background: #b3261e; }
 
-    /* Parçalar */
+    /* ---------- Tuval ve kutular ---------- */
+    #tuval { position: relative; width: 4000px; height: 3000px; }
     .oge {
       position: absolute; display: flex; flex-direction: column; box-sizing: border-box;
       resize: both; overflow: hidden; min-width: 120px; min-height: 48px;
       border-radius: 12px; background: #fff; border: 1px solid var(--cizgi); box-shadow: var(--golge);
     }
+    .oge.duzenleniyor { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+    .oge.onizleme { outline: 2px dashed var(--vurgu); outline-offset: 3px; overflow: visible; resize: none; }
+    .onay {
+      position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%);
+      display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 6px 6px 6px 12px;
+      border-radius: 12px; background: var(--murekkep); color: #fff; font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 5;
+    }
+    .onay button { border: 0; border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .onay .evet { background: #fff; color: var(--murekkep); }
+    .onay .hayir { background: rgba(255,255,255,.14); color: #fff; }
     .tutamak {
       display: flex; align-items: center; gap: 2px; flex: none; height: 26px; padding: 0 4px 0 10px;
       font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--soluk);
@@ -88,7 +162,7 @@
       width: 22px; height: 22px; border-radius: 6px; font-size: 14px; line-height: 1; padding: 0;
       opacity: 0; transition: opacity .15s;
     }
-    .oge:hover .tutamak button, .oge:focus-within .tutamak button { opacity: 1; }
+    .oge:hover .tutamak button, .oge:focus-within .tutamak button, .oge.duzenleniyor .tutamak button { opacity: 1; }
     .tutamak button:hover { background: rgba(0,0,0,.07); color: var(--murekkep); }
     .surukleniyor { cursor: grabbing; box-shadow: 0 10px 30px rgba(0,0,0,.16); }
     .icerik { flex: 1; overflow: auto; padding: 0 12px 10px; }
@@ -108,304 +182,90 @@
     .madde [contenteditable] { flex: 1; }
     .madde.bitti [contenteditable] { text-decoration: line-through; color: var(--soluk); }
     .oge-baglanti .icerik { display: flex; align-items: center; }
-    .oge-baglanti a { color: #2457d6; text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+    .oge-baglanti a { color: var(--vurgu); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
     .oge-baglanti a:hover { text-decoration: underline; }
     .oge-gorsel .icerik { padding: 0; }
     .oge-gorsel img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .buyuk { font-size: 28px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kucuk { font-size: 12px; color: var(--soluk); }
+    .oge-geri_sayim .baslik, .oge-saat .baslik, .oge-hava .baslik { font-weight: 600; margin-bottom: 2px; }
+    .cubuk { height: 6px; margin-top: 10px; border-radius: 999px; background: rgba(0,0,0,.08); overflow: hidden; }
+    .cubuk div { height: 100%; background: var(--vurgu); border-radius: inherit; transition: width .5s; }
+    .hava-satir { display: flex; align-items: center; gap: 10px; }
+    .hava-satir .ikon { font-size: 30px; }
+    .icerik .hata { color: #b3261e; font-size: 13px; }
+    .icerik .hata button { margin-left: 6px; border: 1px solid var(--cizgi); background: #fff; border-radius: 6px; cursor: pointer; font-size: 12px; }
   </style>
 </head>
 <body>
-  <button class="nokta" aria-label="Parçalar" aria-expanded="false" aria-controls="pencere"></button>
-  <div class="ipucu">Noktaya bas →</div>
+  <main class="giris" hidden>
+    <form novalidate>
+      <h1>Nokta</h1>
+      <p>Boş bir tuval. İhtiyacın oldukça büyür.</p>
+      <label>Kullanıcı adı <input name="kullanici" autocomplete="username" required></label>
+      <label>Şifre <input name="sifre" type="password" autocomplete="current-password" required></label>
+      <p class="hata" role="alert"></p>
+      <button class="birincil" type="submit">Giriş yap</button>
+      <button class="baglantili" type="button" data-degistir>Hesabın yok mu? Kayıt ol</button>
+    </form>
+  </main>
 
-  <div class="pencere" id="pencere" hidden>
-    <h2>Parçalar</h2>
-    <p>Sürükleyip tuvale bırak</p>
-    <div class="parcalar">
-      <button class="parca" data-tip="pano"><i>⬚</i>Pano</button>
-      <button class="parca" data-tip="metin"><i>T</i>Metin</button>
-      <button class="parca" data-tip="not"><i>◧</i>Not</button>
-      <button class="parca" data-tip="liste"><i>☑</i>Liste</button>
-      <button class="parca" data-tip="baglanti"><i>↗</i>Bağlantı</button>
-      <button class="parca" data-tip="gorsel"><i>▨</i>Görsel</button>
+  <div class="uygulama" hidden>
+    <button class="nokta" aria-label="Panel" aria-expanded="false" aria-controls="pencere"></button>
+    <div class="ipucu" hidden>Noktaya bas →</div>
+
+    <div class="pencere" id="pencere" hidden>
+      <form class="istek">
+        <h3>Ne istersin?</h3>
+        <div class="secili" hidden><span>Düzenleniyor:</span><b></b><button type="button" aria-label="Düzenlemeyi bitir">✕</button></div>
+        <div class="satir">
+          <input name="istek" autocomplete="off" placeholder="Örn. Final sınavıma 15 ocak geri sayım" aria-label="İstek">
+          <button type="submit">Ekle</button>
+        </div>
+        <div class="ornekler">
+          <button type="button">Final sınavıma 15 ocak saat 9 geri sayım</button>
+          <button type="button">Bugünkü yapılacaklarım</button>
+          <button type="button">İstanbul hava durumu</button>
+          <button type="button">Tokyo saati</button>
+          <button type="button">Not: annemi ara</button>
+        </div>
+      </form>
+
+      <h3>Parçalar</h3>
+      <p class="aciklama">Sürükleyip tuvale bırak</p>
+      <div class="parcalar">
+        <button class="parca" data-tip="pano"><i>⬚</i>Pano</button>
+        <button class="parca" data-tip="metin"><i>T</i>Metin</button>
+        <button class="parca" data-tip="not"><i>◧</i>Not</button>
+        <button class="parca" data-tip="liste"><i>☑</i>Liste</button>
+        <button class="parca" data-tip="geri_sayim"><i>⏳</i>Geri sayım</button>
+        <button class="parca" data-tip="saat"><i>◷</i>Saat</button>
+        <button class="parca" data-tip="hava"><i>☀</i>Hava</button>
+        <button class="parca" data-tip="baglanti"><i>↗</i>Bağlantı</button>
+        <button class="parca" data-tip="gorsel"><i>▨</i>Görsel</button>
+      </div>
+
+      <h3>Zemin</h3>
+      <div class="secenekler desenler" role="group" aria-label="Zemin deseni">
+        <button class="desen" data-desen="noktali" title="Noktalı" aria-label="Noktalı"></button>
+        <button class="desen" data-desen="kareli" title="Kareli" aria-label="Kareli"></button>
+        <button class="desen" data-desen="cizgili" title="Çizgili" aria-label="Çizgili"></button>
+        <button class="desen" data-desen="duz" title="Düz" aria-label="Düz"></button>
+      </div>
+      <div class="secenekler renkler" role="group" aria-label="Zemin rengi" style="margin-top:8px"></div>
+
+      <div class="hesap">
+        <span>@<b class="ad"></b></span>
+        <span class="durum" aria-live="polite"></span>
+        <button type="button" class="cikis">Çıkış</button>
+      </div>
     </div>
-    <div class="durum" aria-live="polite"></div>
+
+    <div id="tuval"></div>
   </div>
 
-  <div id="tuval"></div>
+  <div class="bildirim" role="status" hidden></div>
 
-  <script>
-  (() => {
-    const tuval = document.getElementById('tuval');
-    const ipucu = document.querySelector('.ipucu');
-    const durum = document.querySelector('.durum');
-    const nokta = document.querySelector('.nokta');
-    const pencere = document.getElementById('pencere');
-    const RENKLER = { pano: ['#eef3ff', '#eefbf1', '#fff1ec', '#f4efff', '#f3f3f0'], not: ['#fff3b0', '#ffd9e0', '#d7f5dd', '#d9ecff', '#ffe3c2'] };
-    const BOYUT = { pano: [520, 360], metin: [260, 80], not: [200, 180], liste: [240, 200], baglanti: [240, 64], gorsel: [300, 220] };
-    const AD = { pano: 'Pano', metin: 'Metin', not: 'Not', liste: 'Liste', baglanti: 'Bağlantı', gorsel: 'Görsel' };
-
-    let ogeler = [];
-    let enUst = 10;
-    let yerel = false;
-
-    // ---------- Kayıt ----------
-    let zamanlayici;
-    const kaydet = () => {
-      ipucu.hidden = ogeler.length > 0;
-      if (yerel) return;
-      durum.textContent = 'Kaydediliyor…';
-      clearTimeout(zamanlayici);
-      zamanlayici = setTimeout(gonder, 700);
-    };
-    async function gonder() {
-      const sifre = localStorage.getItem('tuval-sifre') || '';
-      try {
-        const res = await fetch('/api/tuval', {
-          method: 'PUT',
-          headers: { 'content-type': 'application/json', 'x-tuval-sifre': sifre },
-          body: JSON.stringify({ ogeler }, (k, v) => (k === 'kutu' ? undefined : v)),
-        });
-        if (res.status === 401) {
-          const yeni = prompt('Tuval şifresi:');
-          if (yeni) { localStorage.setItem('tuval-sifre', yeni); return gonder(); }
-          throw new Error();
-        }
-        if (!res.ok) throw new Error();
-        durum.textContent = 'Kaydedildi';
-        nokta.classList.remove('hata');
-      } catch {
-        durum.textContent = 'Kaydedilemedi';
-        nokta.classList.add('hata');
-      }
-    }
-
-    // ---------- Yardımcılar ----------
-    const el = (etiket, ozellik = {}, ...cocuklar) => {
-      const e = document.createElement(etiket);
-      for (const [k, v] of Object.entries(ozellik)) {
-        if (k === 'class') e.className = v;
-        else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-        else if (k in e && typeof v !== 'string') e[k] = v;
-        else e.setAttribute(k, v);
-      }
-      e.append(...cocuklar);
-      return e;
-    };
-    const duzenlenebilir = (deger, bos, degisince) =>
-      el('div', { contenteditable: 'plaintext-only', 'data-bos': bos, oninput: (e) => { degisince(e.target.innerText); kaydet(); } }, deger || '');
-    const guvenliUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
-    const urlSor = (mesaj, varsayilan = 'https://') => {
-      const girilen = prompt(mesaj, varsayilan);
-      if (girilen === null) return undefined;
-      const url = guvenliUrl(girilen.trim());
-      if (!url) alert('Geçerli bir http(s) adresi gir.');
-      return url || undefined;
-    };
-
-    // ---------- Parçaları çiz ----------
-    function ciz(o) {
-      const kutu = el('div', { class: `oge oge-${o.tip}` });
-      kutu.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px;z-index:${o.tip === 'pano' ? 1 : o.z || 10}`;
-      if (o.renk) kutu.style.setProperty('--renk', o.renk);
-
-      const tutamak = el('div', { class: 'tutamak' }, el('span', {}, AD[o.tip]));
-      if (RENKLER[o.tip]) tutamak.append(el('button', { title: 'Renk', 'aria-label': 'Renk değiştir', onclick: () => {
-        const liste = RENKLER[o.tip];
-        o.renk = liste[(liste.indexOf(o.renk) + 1) % liste.length];
-        kutu.style.setProperty('--renk', o.renk); kaydet();
-      } }, '◐'));
-      if (o.tip === 'baglanti' || o.tip === 'gorsel') tutamak.append(el('button', { title: 'Adresi değiştir', 'aria-label': 'Adresi değiştir', onclick: () => {
-        const url = urlSor('Yeni adres:', o.url);
-        if (url) { o.url = url; yenidenCiz(o); kaydet(); }
-      } }, '✎'));
-      tutamak.append(el('button', { title: 'Sil', 'aria-label': 'Sil', onclick: () => {
-        ogeler = ogeler.filter((x) => x !== o); kutu.remove(); kaydet();
-      } }, '×'));
-
-      const icerik = el('div', { class: 'icerik' });
-      icerikDoldur(o, icerik);
-      kutu.append(tutamak, icerik);
-      surukle(o, kutu, tutamak);
-
-      kutu.addEventListener('pointerdown', () => {
-        if (o.tip === 'pano') return;
-        o.z = ++enUst; kutu.style.zIndex = o.z;
-      });
-      new ResizeObserver(() => {
-        const w = Math.round(kutu.offsetWidth), h = Math.round(kutu.offsetHeight);
-        if (w && h && (w !== o.w || h !== o.h)) { o.w = w; o.h = h; kaydet(); }
-      }).observe(kutu);
-
-      o.kutu = kutu;
-      tuval.append(kutu);
-    }
-
-    function yenidenCiz(o) { o.kutu.remove(); ciz(o); }
-
-    function icerikDoldur(o, icerik) {
-      switch (o.tip) {
-        case 'pano':
-          icerik.append(duzenlenebilir(o.baslik, 'Pano başlığı', (v) => (o.baslik = v)));
-          icerik.firstChild.classList.add('baslik');
-          break;
-        case 'metin':
-          icerik.append(duzenlenebilir(o.metin, 'Bir şeyler yaz…', (v) => (o.metin = v)));
-          break;
-        case 'not':
-          icerik.append(duzenlenebilir(o.metin, 'Not…', (v) => (o.metin = v)));
-          break;
-        case 'liste': {
-          const baslik = duzenlenebilir(o.baslik, 'Liste', (v) => (o.baslik = v));
-          baslik.classList.add('baslik');
-          const maddeler = el('div');
-          const maddeleriCiz = (odak) => {
-            maddeler.replaceChildren(...o.maddeler.map((m, i) => {
-              const yazi = duzenlenebilir(m.m, 'Madde', (v) => (m.m = v));
-              yazi.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  o.maddeler.splice(i + 1, 0, { m: '', ok: false });
-                  maddeleriCiz(i + 1); kaydet();
-                } else if (e.key === 'Backspace' && !yazi.innerText.trim() && o.maddeler.length > 1) {
-                  e.preventDefault();
-                  o.maddeler.splice(i, 1);
-                  maddeleriCiz(Math.max(0, i - 1)); kaydet();
-                }
-              });
-              return el('div', { class: 'madde' + (m.ok ? ' bitti' : '') },
-                el('input', { type: 'checkbox', checked: m.ok, onchange: (e) => {
-                  m.ok = e.target.checked; e.target.parentElement.classList.toggle('bitti', m.ok); kaydet();
-                } }),
-                yazi);
-            }));
-            if (odak != null) {
-              const hedef = maddeler.children[odak]?.querySelector('[contenteditable]');
-              if (hedef) { hedef.focus(); getSelection().selectAllChildren(hedef); getSelection().collapseToEnd(); }
-            }
-          };
-          maddeleriCiz();
-          icerik.append(baslik, maddeler);
-          break;
-        }
-        case 'baglanti':
-          icerik.append(el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer' }, o.etiket || new URL(o.url).hostname));
-          break;
-        case 'gorsel':
-          icerik.append(el('img', { src: o.url, alt: '' }));
-          break;
-      }
-    }
-
-    // ---------- Sürükleme ----------
-    function surukle(o, kutu, tutamak) {
-      tutamak.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
-        e.preventDefault();
-        tutamak.setPointerCapture(e.pointerId);
-        const bx = e.clientX - o.x, by = e.clientY - o.y;
-        kutu.classList.add('surukleniyor');
-        const hareket = (e) => {
-          o.x = Math.max(0, Math.min(4000 - 60, Math.round(e.clientX - bx)));
-          o.y = Math.max(0, Math.min(3000 - 30, Math.round(e.clientY - by)));
-          kutu.style.left = o.x + 'px'; kutu.style.top = o.y + 'px';
-        };
-        const birak = () => {
-          kutu.classList.remove('surukleniyor');
-          tutamak.removeEventListener('pointermove', hareket);
-          tutamak.removeEventListener('pointerup', birak);
-          kaydet();
-        };
-        tutamak.addEventListener('pointermove', hareket);
-        tutamak.addEventListener('pointerup', birak);
-      });
-    }
-
-    // ---------- Nokta ve pencere ----------
-    const pencereAc = (ac) => {
-      pencere.hidden = !ac;
-      nokta.setAttribute('aria-expanded', String(ac));
-    };
-    nokta.addEventListener('click', () => pencereAc(pencere.hidden));
-    addEventListener('keydown', (e) => e.key === 'Escape' && pencereAc(false));
-    addEventListener('pointerdown', (e) => {
-      if (!pencere.hidden && !pencere.contains(e.target) && e.target !== nokta) pencereAc(false);
-    });
-
-    // ---------- Sürükle-bırak ile ekleme ----------
-    // Parçayı pencereden tuvale sürükle; sadece tıklarsan ekranın ortasına eklenir.
-    pencere.querySelectorAll('.parca').forEach((parca) => {
-      parca.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        const tip = parca.dataset.tip;
-        const [w, h] = BOYUT[tip];
-        const sx = e.clientX, sy = e.clientY;
-        let hayalet = null;
-        parca.setPointerCapture(e.pointerId);
-
-        const hareket = (e) => {
-          if (!hayalet && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
-          if (!hayalet) {
-            hayalet = el('div', { class: 'hayalet' }, AD[tip]);
-            hayalet.style.width = w + 'px'; hayalet.style.height = h + 'px';
-            document.body.append(hayalet);
-          }
-          hayalet.style.left = e.clientX - 20 + 'px';
-          hayalet.style.top = e.clientY - 13 + 'px';
-          hayalet.style.opacity = pencere.contains(document.elementFromPoint(e.clientX, e.clientY)) ? '.35' : '1';
-        };
-        const birak = (e) => {
-          parca.removeEventListener('pointermove', hareket);
-          parca.removeEventListener('pointerup', birak);
-          parca.removeEventListener('pointercancel', birak);
-          if (!hayalet) {
-            if (e.type === 'pointerup') ekle(tip, scrollX + innerWidth / 2 - w / 2, scrollY + innerHeight / 2 - h / 2);
-            return;
-          }
-          hayalet.remove();
-          const ustunde = document.elementFromPoint(e.clientX, e.clientY);
-          if (e.type === 'pointerup' && !pencere.contains(ustunde)) ekle(tip, scrollX + e.clientX - 20, scrollY + e.clientY - 13);
-        };
-        parca.addEventListener('pointermove', hareket);
-        parca.addEventListener('pointerup', birak);
-        parca.addEventListener('pointercancel', birak);
-      });
-    });
-
-    function ekle(tip, x, y) {
-      const [w, h] = BOYUT[tip];
-      const o = {
-        id: crypto.randomUUID(), tip, w, h,
-        x: Math.round(Math.max(0, Math.min(4000 - w, x))),
-        y: Math.round(Math.max(0, Math.min(3000 - h, y))),
-        z: ++enUst,
-      };
-      if (tip === 'pano') o.renk = RENKLER.pano[ogeler.filter((x) => x.tip === 'pano').length % RENKLER.pano.length];
-      if (tip === 'not') o.renk = RENKLER.not[0];
-      if (tip === 'liste') o.maddeler = [{ m: '', ok: false }];
-      if (tip === 'baglanti' || tip === 'gorsel') {
-        o.url = urlSor(tip === 'gorsel' ? 'Görselin adresi (https://...):' : 'Bağlantı adresi:');
-        if (!o.url) return;
-        if (tip === 'baglanti') o.etiket = prompt('Görünecek yazı:', new URL(o.url).hostname) || '';
-      }
-      ogeler.push(o);
-      ciz(o);
-      o.kutu.querySelector('[contenteditable]')?.focus();
-      kaydet();
-    }
-
-    // ---------- Açılış ----------
-    fetch('/api/tuval', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((veri) => {
-        ogeler = (veri.ogeler || []).filter((o) => BOYUT[o.tip] && (!['baglanti', 'gorsel'].includes(o.tip) || guvenliUrl(o.url)));
-        enUst = Math.max(10, ...ogeler.map((o) => o.z || 0));
-        ogeler.forEach(ciz);
-        ipucu.hidden = ogeler.length > 0;
-        durum.textContent = veri.kaydedildi ? 'Kaydedildi' : '';
-      })
-      .catch(() => { yerel = true; durum.textContent = 'Önizleme: kaydedilmez'; });
-  })();
-  </script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
