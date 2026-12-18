@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+# APK büyük (60 MB): GitHub Release'e eklenecek, repoya değil
+slop-dedektoru/app-release.zip
+*.apk
